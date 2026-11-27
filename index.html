@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ありがとうの灯り</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、静か。説教しない。毎日30秒で終わる
+   IDEA: 縁側に並ぶ小さな灯り。ありがとうを伝えると灯り、伝えないと少しずつ暗くなる
+   PICTURE: 夜の帯に並ぶ人ごとのランタン（明るさ＝最後に伝えてからの日数）
+   COLOUR and TYPE: 深い葡萄色の夜＋灯りの黄＋白い紙。Zen Maru Gothic、問いだけ Klee One の手書き
+   LAYOUT: 灯り → 今日の問い → 書く → まだ伝えていない → 記録。1カラム、スマホ優先 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fdfbf8,#1a1219);--ink:light-dark(#2b1d2a,#f3ebf1);--sub:light-dark(#6f5d6c,#b9a8b6);
+--night:#34203a;--night2:#4a2d50;--lamp:#ffc95c;--lamp2:#ff9f43;--line:light-dark(#eadfe6,#3a2a38);
+--card:light-dark(#ffffff,#241a23);--accent:#d9573b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px)}
+.sky{background:linear-gradient(180deg,var(--night) 0%,var(--night2) 100%);color:#f7eef5;padding:28px 0 26px}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.1;margin:0 0 4px;font-weight:700;text-wrap:balance}
+.sky p{margin:0;color:#d7c5d4;font-size:14px}
+.lamps{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;margin-top:22px}
+.lamp{background:none;border:0;color:inherit;font:inherit;cursor:pointer;display:grid;justify-items:center;gap:4px;padding:6px 2px;border-radius:14px}
+.lamp:focus-visible{outline:2px solid var(--lamp)}
+.lamp svg{width:64px;height:84px;overflow:visible}
+.lamp b{font-size:15px;font-weight:500}.lamp small{font-size:13px;color:#cdb9ca}
+.lamp.on small{color:var(--lamp)}
+h2{font-size:19px;margin:0 0 10px;font-weight:700}
+section{padding:26px 0;border-bottom:1px solid var(--line)}
+.q{font-family:"Klee One",serif;font-size:clamp(20px,5vw,24px);line-height:1.5;margin:0 0 12px;text-wrap:balance}
+.ghost{background:none;border:1px solid var(--line);color:var(--sub);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;min-height:40px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--night);color:#fff;border-color:var(--night)}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+textarea{min-height:92px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--lamp2);border-color:transparent}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+label.chk{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--sub)}
+label.chk input{width:22px;height:22px;accent-color:var(--accent)}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 24px;font:inherit;font-weight:700;min-height:48px;cursor:pointer;margin-left:auto}
+.btn:disabled{opacity:.4;cursor:default}
+.note{color:var(--sub);font-size:14px;margin:6px 0 0}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.item .who{font-weight:700}.item .when{color:var(--sub);font-size:13px;margin-left:6px}
+.item p{margin:4px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.item .acts{display:flex;gap:8px;flex-wrap:wrap}
+.sent{color:var(--accent);font-size:13px;font-weight:700}
+.msg{width:100%;margin-top:8px;font-size:15px;min-height:110px}
+.empty{color:var(--sub);text-align:center;padding:18px;border:1.5px dashed var(--line);border-radius:16px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;color:var(--sub);font-size:14px}
+.stats b{display:block;font-size:26px;color:var(--ink);line-height:1.2}
+details{margin-top:6px}summary{cursor:pointer;color:var(--sub);min-height:44px;display:flex;align-items:center}
+.ppl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.ppl span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 14px;display:inline-flex;align-items:center;gap:4px}
+.ppl button{background:none;border:0;color:var(--sub);font-size:18px;width:32px;height:32px;cursor:pointer;border-radius:50%}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--night);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.3s;pointer-events:none;font-size:14px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.glow{transition:opacity .8s}
+@media(prefers-reduced-motion:reduce){.toast,.glow{transition:none}}
+footer{padding:22px 0 40px;color:var(--sub);font-size:13px}
+</style>
+</head>
+<body>
+<header class="sky"><div class="wrap">
+  <h1>ありがとうの灯り</h1>
+  <p id="sub">伝えるたびに灯りがともり、伝えない日が続くと少しずつ暗くなります。</p>
+  <div class="lamps" id="lamps"></div>
+</div></header>
+
+<main class="wrap">
+  <section class="plain">
+    <h2>今日の「ふつう」に、ありがとう</h2>
+    <p class="note" style="margin:0 0 10px">ごはん、帰る家、いつも通り動いてくれる仲間。何も起きなかった一日は、誰かの手間でできています。</p>
+    <div class="chips" id="ord"></div>
+    <div class="row"><input type="text" id="ordText" placeholder="ほかに今日あった「ふつう」（例：家族とよく笑った）" style="flex:1"></div>
+    <div class="row"><span class="note" id="ordStat" style="margin:0"></span><button class="btn" id="ordSave" type="button">今日もありがとう</button></div>
+    <div id="ordDone"></div>
+  </section>
+
+  <section>
+    <h2>今日の問い</h2>
+    <p class="q" id="q"></p>
+    <button class="ghost" id="nextQ" type="button">別の問いにする</button>
+  </section>
+
+  <section>
+    <h2>気づいたことを一行</h2>
+    <div class="chips" id="who"></div>
+    <textarea id="text" placeholder="例）毎朝、何も言わずにゴミを出してくれている"></textarea>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="told">もう伝えた</label>
+      <button class="btn" id="save" type="button" disabled>残す</button>
+    </div>
+    <p class="note">気づくだけでも十分。伝えるのは、あとからでも大丈夫です。</p>
+  </section>
+
+  <section>
+    <h2>まだ伝えていない「ありがとう」</h2>
+    <div id="pending"></div>
+  </section>
+
+  <section>
+    <h2>これまでの記録</h2>
+    <div class="stats" id="stats"></div>
+    <input type="text" id="search" placeholder="記録を探す">
+    <div id="log" style="margin-top:12px"></div>
+  </section>
+
+  <section>
+    <details>
+      <summary>ありがとうを伝えたい人を編集</summary>
+      <div class="ppl" id="ppl"></div>
+      <div class="row"><input type="text" id="newP" placeholder="名前（例：田中さん）" style="flex:1"><button class="ghost" id="addP" type="button">追加</button></div>
+    </details>
+    <details>
+      <summary>バックアップ（別の端末へ移す）</summary>
+      <p class="note">下の文字をコピーして保存しておけば、別の端末で貼り付けて読み込めます。</p>
+      <textarea id="bk" style="font-size:13px"></textarea>
+      <div class="row"><button class="ghost" id="copyBk" type="button">コピー</button><button class="ghost" id="loadBk" type="button">貼り付けた内容を読み込む</button></div>
+    </details>
+  </section>
+  <footer>記録はこの端末のブラウザの中だけに保存されます。</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const KEY='arigato-v1';
+const QS=[
+'今日、あなたが気づかないうちに整えられていたものは何でしょう。',
+'家の中で「当たり前にある」もののうち、誰かが用意してくれたものは？',
+'最近、奥さんが言わずに引き受けてくれていることは？',
+'仲間がフォローしてくれて、ミスにならずに済んだことは？',
+'今週、あなたの代わりに誰かが我慢してくれたことは？',
+'洗濯、ごはん、ゴミ出し。止まらずに回っている家のことは、誰が回している？',
+'誰かが先回りして準備してくれていたことは？',
+'頼まれていないのに、仲間がやってくれていたことは？',
+'疲れていたあなたに、誰がどんな気遣いをしてくれた？',
+'当たり前すぎて、一度もお礼を言っていないことは？',
+'あなたが仕事に集中できるよう、家で誰かが守ってくれている時間は？',
+'今日、誰かのひと言で少し楽になった瞬間は？',
+'あなたが忘れていたことを、誰かが覚えていてくれたことは？',
+'チームの中で、目立たないけれど欠かせない仕事をしているのは誰？',
+'電話・メール・来客。あなたの知らないところで受けてくれた対応は？',
+'あなたの機嫌が悪い日に、それでも普通に接してくれた人は？',
+'最近、奥さんが自分のことを後回しにしていたことは？',
+'部下や後輩が、あなたの指示の足りないところを埋めてくれたことは？',
+'もし明日その人がいなかったら、真っ先に困ることは何？',
+'今日の昼ごはん、今着ている服、帰る家。誰の手が入っている？',
+'あなたの「いつも通り」を支えている、小さな手間は？',
+'誰かが、あなたの話を最後まで聞いてくれたのはいつ？',
+'締め切り前、黙って残ってくれた仲間はいた？',
+'家族のための予定や手続きを、誰が覚えて動いてくれている？',
+'今日、誰かが「大丈夫？」と気にかけてくれたことは？',
+'その人がしてくれたことで、10年後も覚えていたいことは？',
+'最近、誰かが小さく片づけてくれていた散らかりは？',
+'あなたが頼みやすいと思っている人は、なぜ頼みやすいのでしょう。',
+'言いにくいことを、あえて言ってくれた人は？',
+'今日いちばん「ありがとう」を言いそびれた相手は？',
+'ふつうに過ごせた今日を、いちばん支えてくれたのは誰でしょう。',
+'今日、何も起きなかったのは、誰が何をしてくれていたから？',
+'蛇口をひねれば水が出る。その「いつも通り」の向こうにいる人は？',
+'今日、温かいごはんを食べられたのは誰のおかげ？',
+'「行ってらっしゃい」「おかえり」を言ってくれる人は？',
+'今日、体がふつうに動いたこと。それを支えてくれているものは？',
+'事務所がいつも通り開いて、仕事ができた。その裏で動いてくれた人は？',
+'もし今日の「ふつう」がひとつ欠けていたら、何がいちばん困った？'
+];
+const ORD=['温かいごはん','帰る家があった','家族が元気','仲間がいつも通りいた','仕事ができた','ぐっすり眠れた','体が元気だった','無事に帰れた'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={people:['奥さん','チームのみんな'],entries:[],qShift:0,days:{}};
+try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
+if(!st.days||typeof st.days!=='object')st.days={};
+let ordSel=new Set();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let sel=st.people[0]||'';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayNum=s=>Math.floor(new Date(s+'T00:00:00').getTime()/864e5);
+const fmt=s=>{const [y,m,d]=s.split('-');return Number(m)+'月'+Number(d)+'日'};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)};
+
+function lastTold(p){let best=null;for(const e of st.entries){if(e.who===p&&e.toldOn&&(!best||e.toldOn>best))best=e.toldOn}return best}
+function lampSvg(lv){
+  const a=0.12+lv*0.88;
+  return `<svg viewBox="0 0 64 84" aria-hidden="true">
+  <circle class="glow" cx="32" cy="46" r="30" fill="#ffc95c" opacity="${(lv*0.35).toFixed(2)}"/>
+  <line x1="32" y1="0" x2="32" y2="12" stroke="#b9a2b6" stroke-width="2"/>
+  <rect x="22" y="12" width="20" height="6" rx="2" fill="#2a1830"/>
+  <path d="M18 22 Q32 16 46 22 L48 62 Q32 70 16 62 Z" fill="#2a1830"/>
+  <path class="glow" d="M21 25 Q32 20 43 25 L45 60 Q32 66 19 60 Z" fill="url(#g)" opacity="${a.toFixed(2)}"/>
+  <path d="M24 26 Q32 23 40 26" stroke="#fff6dc" stroke-width="1.5" fill="none" opacity="${(lv*0.8).toFixed(2)}"/>
+  <rect x="22" y="64" width="20" height="6" rx="2" fill="#2a1830"/>
+  <defs><radialGradient id="g" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#ffc95c"/><stop offset="1" stop-color="#ff9f43"/></radialGradient></defs></svg>`;
+}
+function renderLamps(){
+  const t=dayNum(today());
+  $('lamps').innerHTML=st.people.map(p=>{
+    const l=lastTold(p);let lv=0,lab='まだ伝えていない';
+    if(l){const d=t-dayNum(l);lv=Math.max(0,1-d/14);lab=d===0?'今日伝えた':d+'日前'}
+    return `<button class="lamp ${lv>0.5?'on':''}" type="button" data-p="${esc(p)}">${lampSvg(lv)}<b>${esc(p)}</b><small>${lab}</small></button>`}).join('');
+}
+function renderQ(){const i=(dayNum(today())+st.qShift)%QS.length;$('q').textContent=QS[(i+QS.length)%QS.length]}
+function renderWho(){
+  if(!st.people.includes(sel))sel=st.people[0]||'';
+  $('who').innerHTML=st.people.map(p=>`<button class="chip" type="button" aria-pressed="${p===sel}" data-p="${esc(p)}">${esc(p)}</button>`).join('');
+  check();
+}
+function check(){$('save').disabled=!(sel&&$('text').value.trim())}
+const msgFor=e=>`${e.who}へ\nいつも${e.text.replace(/[。.]$/,'')}こと、ちゃんと気づいてるよ。\nありがとう。`;
+function itemHtml(e,mode){
+  const acts=mode==='pending'
+   ?`<button class="ghost" type="button" data-act="msg" data-id="${e.id}">言葉にする</button><button class="ghost" type="button" data-act="told" data-id="${e.id}">伝えた</button>`
+   :`${e.toldOn?`<span class="sent">${fmt(e.toldOn)}に伝えた</span>`:`<button class="ghost" type="button" data-act="told" data-id="${e.id}">伝えた</button>`}<button class="ghost" type="button" data-act="del" data-id="${e.id}">消す</button>`;
+  return `<div class="item"><span class="who">${esc(e.who)}</span><span class="when">${fmt(e.date)}</span><p>${esc(e.text)}</p><div class="acts">${acts}</div><div id="m${e.id}"></div></div>`;
+}
+function renderPending(){
+  const list=st.entries.filter(e=>!e.toldOn).slice(0,8);
+  $('pending').innerHTML=list.length?list.map(e=>itemHtml(e,'pending')).join(''):'<div class="empty">気づいたありがとうは、ぜんぶ伝えられています。</div>';
+}
+function renderLog(){
+  const q=$('search').value.trim();
+  const ym=today().slice(0,7);
+  const mon=st.entries.filter(e=>e.date.startsWith(ym));
+  $('stats').innerHTML=`<div><b>${mon.length}</b>今月の気づき</div><div><b>${mon.filter(e=>e.toldOn).length}</b>今月伝えた</div><div><b>${st.entries.length}</b>これまで全部</div>`;
+  const list=st.entries.filter(e=>!q||e.text.includes(q)||e.who.includes(q));
+  $('log').innerHTML=list.length?list.map(e=>itemHtml(e,'log')).join(''):`<div class="empty">${q?'見つかりませんでした。':'最初の一行は、今日の問いから。'}</div>`;
+}
+function renderPpl(){$('ppl').innerHTML=st.people.map((p,i)=>`<span>${esc(p)}<button type="button" aria-label="${esc(p)}を外す" data-i="${i}">×</button></span>`).join('')}
+function streak(){let n=0,d=dayNum(today());const has=k=>Object.keys(st.days).some(x=>dayNum(x)===k);if(!has(d))d--;while(has(d)){n++;d--}return n}
+function renderOrd(){
+  const t=st.days[today()];
+  if(t&&!ordSel.size)t.items.forEach(x=>ordSel.add(x));
+  $('ord').innerHTML=ORD.map(o=>`<button class="chip" type="button" aria-pressed="${ordSel.has(o)}" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+  const s=streak(),n=Object.keys(st.days).length;
+  $('ordStat').textContent=n?`${s}日続いています（これまで${n}日）`:'';
+  $('ordSave').textContent=t?'書き直す':'今日もありがとう';
+  $('ordDone').innerHTML=t?`<p class="note">今日の「ふつう」：${esc(t.items.join('、'))}${t.note?'、'+esc(t.note):''}</p>`:'';
+}
+function all(){renderOrd();renderLamps();renderQ();renderWho();renderPending();renderLog();renderPpl();$('bk').value=JSON.stringify(st)}
+
+$('who').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;sel=b.dataset.p;renderWho()});
+$('lamps').addEventListener('click',e=>{const b=e.target.closest('.lamp');if(!b)return;sel=b.dataset.p;renderWho();$('text').focus()});
+$('text').addEventListener('input',check);
+$('ord').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;ordSel.has(o)?ordSel.delete(o):ordSel.add(o);renderOrd()});
+$('ordSave').addEventListener('click',()=>{
+  const note=$('ordText').value.trim();
+  st.days[today()]={items:[...ordSel],note:note||(st.days[today()]||{}).note||''};
+  save();$('ordText').value='';all();toast('今日も、ふつうの一日をありがとう');
+});
+$('nextQ').addEventListener('click',()=>{st.qShift++;save();renderQ()});
+$('save').addEventListener('click',()=>{
+  const text=$('text').value.trim();if(!sel||!text)return;
+  const d=today();
+  st.entries.unshift({id:Date.now(),who:sel,text,date:d,toldOn:$('told').checked?d:null});
+  save();$('text').value='';$('told').checked=false;all();
+  toast(st.entries[0].toldOn?'灯りがともりました':'残しました。伝えられたら「伝えた」を');
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const id=Number(b.dataset.id);const en=st.entries.find(x=>x.id===id);if(!en)return;
+  if(b.dataset.act==='told'){en.toldOn=today();save();all();toast(en.who+'の灯りがともりました')}
+  if(b.dataset.act==='del'){
+    if(b.dataset.sure){st.entries=st.entries.filter(x=>x.id!==id);save();all();toast('消しました')}
+    else{b.dataset.sure='1';b.textContent='本当に消す';setTimeout(()=>{b.textContent='消す';delete b.dataset.sure},3000)}
+  }
+  if(b.dataset.act==='msg'){
+    const box=$('m'+id);
+    if(box.innerHTML){box.innerHTML='';return}
+    box.innerHTML=`<textarea class="msg" id="t${id}"></textarea><div class="row"><button class="ghost" type="button" data-copy="${id}">コピーして送る</button></div>`;
+    $('t'+id).value=msgFor(en);
+  }
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-copy]');if(!b)return;
+  try{await navigator.clipboard.writeText($('t'+b.dataset.copy).value);toast('コピーしました。LINEなどに貼って送れます')}
+  catch(err){$('t'+b.dataset.copy).select();toast('選択しました。長押しでコピーしてください')}
+});
+$('search').addEventListener('input',renderLog);
+$('addP').addEventListener('click',()=>{const v=$('newP').value.trim();if(!v||st.people.includes(v))return;st.people.push(v);$('newP').value='';save();all()});
+$('ppl').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;st.people.splice(Number(b.dataset.i),1);save();all()});
+$('copyBk').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('bk').value);toast('コピーしました')}catch(err){$('bk').select();toast('選択しました')}});
+$('loadBk').addEventListener('click',()=>{
+  try{const o=JSON.parse($('bk').value);if(!Array.isArray(o.people)||!Array.isArray(o.entries))throw 0;
+    st={people:o.people.map(String),entries:o.entries.filter(x=>x&&x.who&&x.text&&x.date).map(x=>({id:Number(x.id)||Date.now()+Math.random(),who:String(x.who),text:String(x.text),date:String(x.date).slice(0,10),toldOn:x.toldOn?String(x.toldOn).slice(0,10):null})),qShift:Number(o.qShift)||0,days:{}};
+    if(o.days&&typeof o.days==='object')for(const k of Object.keys(o.days)){if(/^\d{4}-\d{2}-\d{2}$/.test(k)){const v=o.days[k]||{};st.days[k]={items:Array.isArray(v.items)?v.items.map(String):[],note:String(v.note||'')}}}
+    save();all();toast('読み込みました')}catch(err){toast('読み込めませんでした')}
+});
+all();
+}
+</script>
+</body>
+</html>
